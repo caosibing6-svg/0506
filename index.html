@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>前小i·前海AI助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* 前海科技蓝 */
+      --qianhai-blue: #0066FF;
+      --qianhai-blue-deep: #0052CC;
+      --qianhai-blue-light: #E8F4FF;
+      --qianhai-blue-gradient: linear-gradient(135deg, #0066FF 0%, #00A3FF 50%, #00D4FF 100%);
+
+      /* 毛玻璃 */
+      --glass-white: rgba(255, 255, 255, 0.85);
+      --glass-blue: rgba(0, 102, 255, 0.05);
+
+      /* 中性色 */
+      --white: #FFFFFF;
+      --gray-50: #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-300: #CBD5E1;
+      --gray-400: #94A3B8;
+      --gray-500: #64748B;
+
+      /* 文字色 */
+      --text-primary: #1A2332;
+      --text-secondary: #64748B;
+      --text-muted: #94A3B8;
+
+      /* 能力标签色 */
+      --tag-gov: #0066FF;      /* 政务蓝 */
+      --tag-policy: #F59E0B;  /* 政策金 */
+      --tag-news: #10B981;     /* 资讯绿 */
+      --tag-service: #8B5CF6;  /* 服务紫 */
+      --tag-hongkong: #EC4899; /* 深港粉 */
+      --tag-talent: #06B6D4;   /* 人才青 */
+
+      /* 阴影 */
+      --shadow-soft: 0 4px 20px rgba(0, 102, 255, 0.08);
+      --shadow-glass: 0 8px 32px rgba(0, 102, 255, 0.12);
+      --shadow-btn: 0 4px 12px rgba(0, 102, 255, 0.25);
+      --shadow-hover: 0 8px 24px rgba(0, 102, 255, 0.2);
+
+      /* 圆角 */
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F7FF 50%, #E8F4FF 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* 页面容器 */
+    .page-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(80px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景装饰 */
+    .bg-decoration {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 400px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0, 102, 255, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 内容区 */
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+    }
+
+    /* ===== 数字人IP区域 ===== */
+    .digital-human-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 0 24px;
+    }
+
+    .digital-human-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 光晕背景 */
+    .digital-human-glow {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* 滨海波纹 */
+    .ocean-waves {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 60px;
+      background: radial-gradient(ellipse at center bottom, rgba(0, 163, 255, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* 数字人头像 */
+    .digital-human-avatar {
+      width: 100px;
+      height: 100px;
+      background: var(--qianhai-blue-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      box-shadow: var(--shadow-glass);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .digital-human-avatar svg {
+      width: 60px;
+      height: 60px;
+      fill: white;
+    }
+
+    /* 状态提示 */
+    .status-hint {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #10B981;
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ===== 自我介绍气泡 ===== */
+    .intro-bubble {
+      background: var(--glass-white);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .intro-bubble::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      background: var(--glass-white);
+      border-radius: 4px;
+      transform: translateX(-50%) rotate(45deg);
+      box-shadow: -2px -2px 4px rgba(0, 102, 255, 0.03);
+    }
+
+    .intro-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .intro-title .highlight {
+      background: var(--qianhai-blue-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .intro-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== 能力标签 ===== */
+    .abilities-section {
+      margin-bottom: 24px;
+    }
+
+    .abilities-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .ability-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-secondary);
+    }
+
+    .ability-tag:hover {
+      transform: translateY(-2px);
+    }
+
+    .ability-tag svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .ability-tag.gov { color: var(--tag-gov); }
+    .ability-tag.gov:hover { background: rgba(0, 102, 255, 0.06); }
+    .ability-tag.gov svg { fill: var(--tag-gov); }
+
+    .ability-tag.policy { color: var(--tag-policy); }
+    .ability-tag.policy:hover { background: rgba(245, 158, 11, 0.06); }
+    .ability-tag.policy svg { fill: var(--tag-policy); }
+
+    .ability-tag.news { color: var(--tag-news); }
+    .ability-tag.news:hover { background: rgba(16, 185, 129, 0.06); }
+    .ability-tag.news svg { fill: var(--tag-news); }
+
+    .ability-tag.service { color: var(--tag-service); }
+    .ability-tag.service:hover { background: rgba(139, 92, 246, 0.06); }
+    .ability-tag.service svg { fill: var(--tag-service); }
+
+    .ability-tag.hongkong { color: var(--tag-hongkong); }
+    .ability-tag.hongkong:hover { background: rgba(236, 72, 153, 0.06); }
+    .ability-tag.hongkong svg { fill: var(--tag-hongkong); }
+
+    .ability-tag.talent { color: var(--tag-talent); }
+    .ability-tag.talent:hover { background: rgba(6, 182, 212, 0.06); }
+    .ability-tag.talent svg { fill: var(--tag-talent); }
+
+    /* ===== 引导提示 ===== */
+    .guide-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* ===== 前海介绍卡片 ===== */
+    .intro-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(0, 102, 255, 0.06);
+    }
+
+    .intro-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .intro-card-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--qianhai-blue-gradient);
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-card-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: white;
+    }
+
+    .intro-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .intro-card-content {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .intro-card-content.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .expand-btn {
+      background: none;
+      border: none;
+      color: var(--qianhai-blue);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .expand-btn:hover {
+      opacity: 0.8;
+    }
+
+    /* ===== 快捷提问模块 ===== */
+    .quick-ask-section {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .section-more {
+      font-size: 13px;
+      color: var(--qianhai-blue);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    /* 分类标签 */
+    .category-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-tab {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .category-tab:hover {
+      color: var(--qianhai-blue);
+    }
+
+    .category-tab.active {
+      color: var(--qianhai-blue);
+      font-weight: 600;
+    }
+
+    .category-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 2px;
+      background: var(--qianhai-blue);
+      border-radius: 1px;
+    }
+
+    /* 问题卡片 */
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .question-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .question-card:hover {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .question-card:hover .question-arrow {
+      transform: translateX(4px);
+    }
+
+    .question-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--glass-blue);
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .question-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--qianhai-blue);
+    }
+
+    .question-text {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .question-arrow {
+      width: 16px;
+      height: 16px;
+      fill: var(--gray-300);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    /* ===== 底部输入区域 ===== */
+    .bottom-input-area {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(0, 102, 255, 0.06);
+      z-index: 100;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-field {
+      flex: 1;
+      height: 44px;
+      padding: 0 16px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 22px;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-field:focus {
+      border-color: var(--qianhai-blue);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+
+    .voice-btn {
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .voice-btn:hover {
+      background: var(--gray-100);
+    }
+
+    .voice-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--gray-500);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--qianhai-blue-gradient);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.2s ease;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.05);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+      margin-left: 2px;
+    }
+
+    /* ===== 首次引导 ===== */
+    .guide-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .guide-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .guide-bubble {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: var(--shadow-glass);
+      animation: bounceIn 0.5s ease;
+    }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      50% { transform: translate(-50%, -50%) scale(1.02); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .guide-step {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .guide-step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gray-300);
+    }
+
+    .guide-step-dot.active {
+      background: var(--qianhai-blue);
+      width: 24px;
+      border-radius: 4px;
+    }
+
+    .guide-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .guide-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .guide-btn {
+      padding: 10px 24px;
+      background: var(--qianhai-blue-gradient);
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.2s ease;
+    }
+
+    .guide-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .guide-skip {
+      display: block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ===== 动画 ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .delay-4 { animation-delay: 0.4s; opacity: 0; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- 背景装饰 -->
+    <div class="bg-decoration"></div>
+
+    <!-- 主内容 -->
+    <div class="content">
+      <!-- 数字人IP区域 -->
+      <section class="digital-human-section fade-in-up">
+        <div class="digital-human-wrapper">
+          <div class="digital-human-glow"></div>
+          <div class="digital-human-avatar">
+            <!-- 科技感机器人图标 -->
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 4C18.745 4 8 14.745 8 28v4c0 2.21 1.79 4 4 4h2v-4c0-8.837 7.163-16 16-16s16 7.163 16 16v4h2c2.21 0 4-1.79 4-4v-4c0-13.255-10.745-24-24-24z"/>
+              <circle cx="22" cy="30" r="4"/>
+              <circle cx="42" cy="30" r="4"/>
+              <rect x="24" y="40" width="16" height="3" rx="1.5"/>
+              <path d="M20 52v4c0 2.21 1.79 4 4 4h16c2.21 0 4-1.79 4-4v-4"/>
+              <path d="M12 40h-4v12h4"/>
+              <path d="M56 40h-4v12h4"/>
+            </svg>
+          </div>
+          <div class="ocean-waves"></div>
+        </div>
+        <div class="status-hint">
+          <span class="status-dot"></span>
+          在线 · 随时为你服务
+        </div>
+      </section>
+
+      <!-- 自我介绍气泡 -->
+      <section class="intro-bubble fade-in-up delay-1">
+        <h1 class="intro-title">你好，我是<span class="highlight">前小i</span></h1>
+        <p class="intro-subtitle">前海专属AI助手，懂政策、会服务、贴心陪伴</p>
+      </section>
+
+      <!-- 能力标签 -->
+      <section class="abilities-section fade-in-up delay-2">
+        <div class="abilities-grid">
+          <button class="ability-tag gov">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            查政务办事流程
+          </button>
+          <button class="ability-tag policy">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
+            解读政策福利
+          </button>
+          <button class="ability-tag news">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            看前海资讯
+          </button>
+          <button class="ability-tag hongkong">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            深港合作服务
+          </button>
+          <button class="ability-tag talent">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            人才住房补贴
+          </button>
+          <button class="ability-tag service">
+            <svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+            企业扶持申报
+          </button>
+        </div>
+        <p class="guide-hint">点击标签快速提问，或在下方输入你想了解的内容</p>
+      </section>
+
+      <!-- 前海介绍卡片 -->
+      <section class="intro-card fade-in-up delay-3">
+        <div class="intro-card-header">
+          <div class="intro-card-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="intro-card-title">关于前海</h3>
+        </div>
+        <p class="intro-card-content" id="introContent">
+          前海深港现代服务业合作区总面积120平方公里，其中先导区桂湾、前湾、妈湾片区面积15平方公里。作为"特区中的特区"，前海承担着深港合作、国家金融业对外开放试验示范窗口、自由贸易试验区等多项国家使命。这里是粤港澳大湾区最活力的创新高地，汇聚了众多科技企业和金融机构，正加速建设国际化城市新中心。
+        </p>
+        <button class="expand-btn" onclick="toggleIntro()">展开全文</button>
+      </section>
+
+      <!-- 快捷提问模块 -->
+      <section class="quick-ask-section fade-in-up delay-4">
+        <div class="section-header">
+          <h3 class="section-title">快捷提问</h3>
+          <button class="section-more">更多</button>
+        </div>
+
+        <!-- 分类标签 -->
+        <div class="category-tabs">
+          <button class="category-tab active">政务办事</button>
+          <button class="category-tab">政策解读</button>
+          <button class="category-tab">前海资讯</button>
+        </div>
+
+        <!-- 问题列表 -->
+        <div class="question-list">
+          <div class="question-card">
+            <div class="question-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <span class="question-text">前海企业注册流程是怎样的？</span>
+            <svg class="question-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </div>
+          <div class="question-card">
+            <div class="question-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <span class="question-text">前海人才住房申请条件有哪些？</span>
+            <svg class="question-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </div>
+          <div class="question-card">
+            <div class="question-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <span class="question-text">港澳青年创业补贴申请指南</span>
+            <svg class="question-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 底部输入区域 -->
+    <div class="bottom-input-area">
+      <div class="input-wrapper">
+        <input type="text" class="input-field" placeholder="问我前海相关问题吧~" aria-label="输入问题">
+        <button class="voice-btn" aria-label="语音输入">
+          <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+        </button>
+        <button class="send-btn" aria-label="发送">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 首次引导遮罩 -->
+    <div class="guide-overlay" id="guideOverlay">
+      <div class="guide-bubble">
+        <div class="guide-step">
+          <span class="guide-step-dot active"></span>
+          <span class="guide-step-dot"></span>
+          <span class="guide-step-dot"></span>
+        </div>
+        <h2 class="guide-title">欢迎使用前小i</h2>
+        <p class="guide-text">我是你的前海专属AI助手，可以帮你查询政务、解读政策、了解前海资讯，快来试试吧！</p>
+        <button class="guide-btn" onclick="nextGuide()">开始探索</button>
+        <button class="guide-skip" onclick="skipGuide()">跳过引导</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 展开/收起介绍
+    let isExpanded = false;
+    function toggleIntro() {
+      const content = document.getElementById('introContent');
+      const btn = content.nextElementSibling;
+      isExpanded = !isExpanded;
+      content.classList.toggle('collapsed', !isExpanded);
+      btn.textContent = isExpanded ? '收起' : '展开全文';
+    }
+
+    // 分类标签切换
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // 首次引导
+    let guideStep = 1;
+    function nextGuide() {
+      guideStep++;
+      if (guideStep > 3) {
+        skipGuide();
+      } else {
+        // 更新引导步骤显示
+        const dots = document.querySelectorAll('.guide-step-dot');
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i < guideStep);
+        });
+      }
+    }
+
+    function skipGuide() {
+      document.getElementById('guideOverlay').classList.remove('active');
+    }
+
+    // 页面加载时显示引导
+    window.addEventListener('load', function() {
+      setTimeout(() => {
+        document.getElementById('guideOverlay').classList.add('active');
+      }, 500);
+    });
+  </script>
+</body>
+</html>
